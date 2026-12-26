@@ -28,7 +28,7 @@ Python, Django 5.2, MySQL or SQLite, Tailwind CSS, ReportLab
 ## Running locally
 
 ```bash
-git clone https://github.com/kuriakose antony/hostel-management-system.git
+git clone https://github.com/kuriakoseantony/hostel-management-system.git
 cd hostel-management-system
 python -m venv hostel_env
 source hostel_env/bin/activate      # Windows: hostel_env\Scripts\activate
