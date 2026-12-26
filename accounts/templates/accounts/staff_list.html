@@ -1,0 +1,57 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Staff{% endblock %}
+{% block page_title %}Staff{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div>
+        <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-2">Staff</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant">Manage warden, caretaker and security accounts.</p>
+    </div>
+    <a href="{% url 'accounts:add_staff' %}" class="primary-btn inline-flex items-center gap-2 px-5 py-3 rounded-lg font-label-sm text-label-sm font-bold text-white">
+        <span class="material-symbols-outlined text-[18px]">person_add</span>
+        Add Staff Member
+    </a>
+</div>
+
+<div class="glass-panel rounded-[20px] overflow-hidden">
+    {% if staff %}
+    <table class="w-full">
+        <thead>
+            <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal">Username</th>
+                <th class="px-6 py-3 font-normal">Name</th>
+                <th class="px-6 py-3 font-normal">Role</th>
+                <th class="px-6 py-3 font-normal">Assigned to</th>
+                <th class="px-6 py-3 font-normal"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in staff %}
+            <tr class="border-t border-white/5 hover:bg-white/5 transition-colors">
+                <td class="px-6 py-4 text-body-md text-on-surface">{{ s.username }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ s.get_full_name|default:"-" }}</td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">{{ s.get_role_display }}</span>
+                </td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">
+                    {% if s.is_warden %}{{ s.hostel|default:"Not assigned" }}
+                    {% elif s.is_caretaker %}{{ s.block|default:"Not assigned" }}
+                    {% elif s.is_security %}{{ s.hostel|default:"Not assigned" }}
+                    {% else %}-{% endif %}
+                </td>
+                <td class="px-6 py-4">
+                    {% if s.is_warden or s.is_caretaker or s.is_security %}
+                    <a href="{% url 'accounts:assign_staff_scope' s.id %}" class="text-primary hover:underline font-label-sm text-label-sm font-bold">Assign</a>
+                    {% endif %}
+                    <a href="{% url 'accounts:reset_user_password' s.id %}" class="ml-4 text-primary hover:underline font-label-sm text-label-sm font-bold">Reset password</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="px-6 py-8 text-on-surface-variant text-body-md">No staff accounts yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

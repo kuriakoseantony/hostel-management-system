@@ -1,0 +1,84 @@
+{% extends "dashboard_base.html" %}
+{% block title %}{{ module.label }} Report{% endblock %}
+{% block page_title %}{{ module.label }} Report{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+    <div>
+        <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-2">{{ module.label }}</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant">Choose a date range{% if hostels %} and hostel{% endif %}, then preview or download.</p>
+    </div>
+    <a href="{% url 'reports:home' %}" class="text-on-surface-variant hover:text-primary font-label-sm text-label-sm font-bold flex items-center gap-1">
+        <span class="material-symbols-outlined text-[18px]">arrow_back</span> All Reports
+    </a>
+</div>
+
+<div class="glass-card rounded-[20px] p-6 mb-6">
+    <form method="get" class="flex flex-wrap items-end gap-4">
+        <div>
+            <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">From</label>
+            <div class="input-field rounded-lg px-4 py-3">
+                <input type="date" name="from_date" value="{{ from_date }}" required>
+            </div>
+        </div>
+        <div>
+            <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">To</label>
+            <div class="input-field rounded-lg px-4 py-3">
+                <input type="date" name="to_date" value="{{ to_date }}" required>
+            </div>
+        </div>
+        {% if hostels %}
+        <div>
+            <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Hostel</label>
+            <div class="input-field rounded-lg px-4 py-3">
+                <select name="hostel_id">
+                    <option value="" {% if not selected_hostel_id %}selected{% endif %}>All Hostels</option>
+                    {% for h in hostels %}
+                    <option value="{{ h.id }}" {% if selected_hostel_id == h.id|stringformat:"s" %}selected{% endif %}>{{ h.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        {% endif %}
+        <button type="submit" class="primary-btn px-5 py-3 rounded-lg font-label-sm text-label-sm font-bold text-white">Preview</button>
+        {% if sections is not None %}
+        <a href="{% if is_combined %}{% url 'reports:combined_report_pdf' %}{% else %}{% url 'reports:report_pdf' module.slug %}{% endif %}?from_date={{ from_date }}&to_date={{ to_date }}{% if selected_hostel_id %}&hostel_id={{ selected_hostel_id }}{% endif %}"
+           class="glass-panel glass-panel-hover px-5 py-3 rounded-lg font-label-sm text-label-sm text-on-surface flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span> Download PDF
+        </a>
+        {% endif %}
+    </form>
+</div>
+
+{% if sections is not None %}
+    {% for section in sections %}
+    <div class="mb-8">
+        <h3 class="font-headline-md text-body-lg font-bold text-on-surface mb-3">{{ section.label }} <span class="text-on-surface-variant font-normal">({{ section.rows|length }})</span></h3>
+        <div class="glass-panel rounded-[20px] overflow-x-auto">
+            {% if section.rows %}
+            <table class="w-full">
+                <thead>
+                    <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                        {% for header in section.headers %}
+                        <th class="px-6 py-3 font-normal whitespace-nowrap">{{ header }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in section.rows %}
+                    <tr class="border-t border-white/5 hover:bg-white/5 transition-colors">
+                        {% for cell in row %}
+                        <td class="px-6 py-4 text-body-md text-on-surface-variant whitespace-nowrap">{{ cell }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="px-6 py-8 text-on-surface-variant text-body-md">No records in this period.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+{% endif %}
+{% endblock %}

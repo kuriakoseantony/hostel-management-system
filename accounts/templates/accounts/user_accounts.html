@@ -1,0 +1,52 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Accounts{% endblock %}
+{% block page_title %}Accounts{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-2">Accounts</h2>
+    <p class="font-body-md text-body-md text-on-surface-variant">Reset the password of any student or staff member.</p>
+</div>
+
+<form method="get" class="mb-6 flex flex-col md:flex-row gap-3 max-w-2xl">
+    <div class="input-field rounded-lg px-4 py-3 flex items-center gap-2 flex-1">
+        <span class="material-symbols-outlined text-on-surface-variant text-[18px]">search</span>
+        <input type="text" name="q" placeholder="Search by name or username" value="{{ q }}" class="w-full bg-transparent border-0 focus:ring-0 text-on-surface placeholder:text-on-surface-variant/60">
+    </div>
+    <div class="input-field rounded-lg px-4 py-3">
+        <select name="role" onchange="this.form.submit()" class="bg-transparent border-0 focus:ring-0 text-on-surface">
+            <option value="">All roles</option>
+            {% for value, label in role_choices %}<option value="{{ value }}" {% if role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+    </div>
+</form>
+
+<div class="glass-panel rounded-[20px] overflow-hidden">
+    {% if users %}
+    <table class="w-full">
+        <thead>
+            <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal">Username</th>
+                <th class="px-6 py-3 font-normal">Name</th>
+                <th class="px-6 py-3 font-normal">Role</th>
+                <th class="px-6 py-3 font-normal">Hostel</th>
+                <th class="px-6 py-3 font-normal"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr class="border-t border-white/5 hover:bg-white/5 transition-colors">
+                <td class="px-6 py-4 text-body-md text-on-surface">{{ u.username }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ u.get_full_name|default:"-" }}</td>
+                <td class="px-6 py-4"><span class="inline-flex items-center px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">{{ u.get_role_display }}</span></td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ u.hostel|default:"-" }}</td>
+                <td class="px-6 py-4"><a href="{% url 'accounts:reset_user_password' u.id %}" class="text-primary hover:underline font-label-sm text-label-sm font-bold">Reset password</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="px-6 py-8 text-on-surface-variant text-body-md">No accounts found.</p>
+    {% endif %}
+</div>
+{% endblock %}

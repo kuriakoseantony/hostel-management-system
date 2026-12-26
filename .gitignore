@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+hostel_env/
+venv/
+.venv/
+.env
+db.sqlite3
+media/
+staticfiles/
+*.log
+sla_escalation_log.txt
+.vscode/
+.idea/
+*.session.sql
+.DS_Store
+Thumbs.db

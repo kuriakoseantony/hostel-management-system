@@ -1,0 +1,52 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Inspection Reports{% endblock %}
+{% block page_title %}Inspection Reports{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div>
+        <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-2">Inspection Reports</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant">Room condition history for your block.</p>
+    </div>
+    <a href="{% url 'inspections:log_inspection' %}" class="primary-btn inline-flex items-center gap-2 px-5 py-3 rounded-lg font-label-sm text-label-sm font-bold text-white">
+        <span class="material-symbols-outlined text-[18px]">add</span>
+        Log New Inspection
+    </a>
+</div>
+
+<div class="glass-panel rounded-[20px] overflow-hidden">
+    {% if reports %}
+    <table class="w-full">
+        <thead>
+            <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal">Room</th>
+                <th class="px-6 py-3 font-normal">Rating</th>
+                <th class="px-6 py-3 font-normal">Findings</th>
+                <th class="px-6 py-3 font-normal">Conducted by</th>
+                <th class="px-6 py-3 font-normal">Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in reports %}
+            <tr class="border-t border-white/5 hover:bg-white/5 transition-colors {% if r.rating == 'poor' %}bg-red-500/5{% elif r.rating == 'needs_attention' %}bg-amber-500/5{% endif %}">
+                <td class="px-6 py-4 text-body-md text-on-surface">{{ r.room }}</td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full font-label-sm text-label-sm
+                        {% if r.rating == 'good' %}bg-emerald-500/10 text-emerald-400
+                        {% elif r.rating == 'needs_attention' %}bg-amber-500/10 text-amber-400
+                        {% else %}bg-red-500/10 text-red-400{% endif %}">
+                        {{ r.get_rating_display }}
+                    </span>
+                </td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ r.findings|truncatechars:40 }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ r.conducted_by.get_full_name|default:r.conducted_by.username }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ r.inspected_at|date:"d M Y" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="px-6 py-8 text-on-surface-variant text-body-md">No inspection reports yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

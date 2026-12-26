@@ -1,0 +1,38 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Assign {{ staff.get_role_display }}{% endblock %}
+{% block page_title %}Assign Staff{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+    <div class="glass-card rounded-[24px] p-8">
+        <h3 class="font-headline-md text-headline-md text-on-surface mb-1">Assign {{ staff }}</h3>
+        <p class="font-body-md text-body-md text-on-surface-variant mb-6">{{ staff.get_role_display }}</p>
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+            {% if staff.is_warden or staff.is_security %}
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Hostel</label>
+                <div class="input-field rounded-lg px-4 py-3">
+                    <select name="hostel" class="w-full bg-transparent border-0 focus:ring-0 text-on-surface">
+                        {% for h in hostels %}<option value="{{ h.id }}">{{ h.name }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            {% elif staff.is_caretaker %}
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Block</label>
+                <div class="input-field rounded-lg px-4 py-3">
+                    <select name="block" class="w-full bg-transparent border-0 focus:ring-0 text-on-surface">
+                        {% for b in blocks %}<option value="{{ b.id }}">{{ b }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            {% endif %}
+            <div class="flex items-center gap-3 pt-2">
+                <button type="submit" class="primary-btn flex-1 px-5 py-3 rounded-lg font-label-sm text-label-sm font-bold text-white">Assign</button>
+                <a href="{% url 'accounts:staff_list' %}" class="glass-panel glass-panel-hover flex-1 px-5 py-3 rounded-lg font-label-sm text-label-sm text-on-surface-variant text-center">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

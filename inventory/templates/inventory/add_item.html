@@ -1,0 +1,30 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Add Inventory Item{% endblock %}
+{% block page_title %}Add Inventory Item{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+    <div class="glass-card rounded-[24px] p-8">
+        <h3 class="font-headline-md text-headline-md text-on-surface mb-6">Add Inventory Item</h3>
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Item name</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.name }}</div>
+            </div>
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Quantity</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.quantity }}</div>
+            </div>
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Reorder threshold</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.reorder_threshold }}</div>
+            </div>
+            <div class="flex items-center gap-3 pt-2">
+                <button type="submit" class="primary-btn flex-1 px-5 py-3 rounded-lg font-label-sm text-label-sm font-bold text-white">Add Item</button>
+                <a href="{% url 'inventory:inventory_list' %}" class="glass-panel glass-panel-hover flex-1 px-5 py-3 rounded-lg font-label-sm text-label-sm text-on-surface-variant text-center">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

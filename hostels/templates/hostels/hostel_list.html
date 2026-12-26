@@ -1,0 +1,46 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Hostels{% endblock %}
+{% block page_title %}Hostels{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div>
+        <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-2">Hostels</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant">All hostels managed on this campus.</p>
+    </div>
+    <a href="{% url 'hostels:add_hostel' %}" class="primary-btn inline-flex items-center gap-2 px-5 py-3 rounded-lg font-label-sm text-label-sm font-bold text-white">
+        <span class="material-symbols-outlined text-[18px]">add</span>
+        Add Hostel
+    </a>
+</div>
+
+<div class="glass-panel rounded-[20px] overflow-hidden">
+    {% if hostels %}
+    <table class="w-full">
+        <thead>
+            <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal">Name</th>
+                <th class="px-6 py-3 font-normal">Warden</th>
+                <th class="px-6 py-3 font-normal">Monthly Fee</th>
+                <th class="px-6 py-3 font-normal"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for h in hostels %}
+            <tr class="border-t border-white/5 hover:bg-white/5 transition-colors">
+                <td class="px-6 py-4 text-body-md text-on-surface">{{ h.name }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ h.warden|default:"Not assigned" }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">₹{{ h.monthly_fee }}</td>
+                <td class="px-6 py-4 flex items-center gap-4">
+                    <a href="{% url 'hostels:edit_hostel' h.id %}" class="text-on-surface-variant hover:text-primary font-label-sm text-label-sm font-bold">Edit</a>
+                    <a href="{% url 'hostels:block_list' h.id %}" class="text-primary hover:underline font-label-sm text-label-sm font-bold">Manage Blocks</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="px-6 py-8 text-on-surface-variant text-body-md">No hostels yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Raise Complaint{% endblock %}
+{% block page_title %}Raise Complaint{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto">
+    <div class="glass-card rounded-[24px] p-8">
+        <h3 class="font-headline-md text-headline-md text-on-surface mb-6">Raise a Complaint</h3>
+        {% if not form.fields.room.queryset.exists %}
+        <div class="px-4 py-3 rounded-lg bg-amber-500/10 text-amber-400 font-body-md text-body-md">
+            You don't have an allotted room yet, so you can't raise a complaint. Contact your Warden.
+        </div>
+        {% else %}
+        <form method="post" enctype="multipart/form-data" class="space-y-5">
+            {% csrf_token %}
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Category</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.category }}</div>
+            </div>
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Room</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.room }}</div>
+            </div>
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Description</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.description }}</div>
+                {% for error in form.description.errors %}<p class="mt-2 text-sm text-red-600">{{ error }}</p>{% endfor %}
+            </div>
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Photos (optional, JPG/PNG, max 5MB each)</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ photo_form.photos }}</div>
+                {% for error in photo_form.photos.errors %}<p class="mt-2 text-sm text-red-600">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="flex items-center gap-3 pt-2">
+                <button type="submit" class="primary-btn flex-1 px-5 py-3 rounded-lg font-label-sm text-label-sm font-bold text-white">Submit Complaint</button>
+                <a href="{% url 'complaints:student_dashboard' %}" class="glass-panel glass-panel-hover flex-1 px-5 py-3 rounded-lg font-label-sm text-label-sm text-on-surface-variant text-center">Cancel</a>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

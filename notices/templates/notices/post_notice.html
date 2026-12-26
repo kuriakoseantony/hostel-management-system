@@ -1,0 +1,39 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Post Notice{% endblock %}
+{% block page_title %}Post Notice{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto">
+    <div class="glass-card rounded-[24px] p-8">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-on-primary-container text-[20px]">campaign</span>
+            </div>
+            <h3 class="font-headline-md text-headline-md text-on-surface">Post a Notice</h3>
+        </div>
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Title</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.title }}</div>
+            </div>
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Content</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.content }}</div>
+            </div>
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Target hostel (leave blank for all)</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.hostel }}</div>
+            </div>
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Expires on (optional)</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.expires_at }}</div>
+            </div>
+            <div class="flex items-center gap-3 pt-2">
+                <button type="submit" class="primary-btn flex-1 px-5 py-3 rounded-lg font-label-sm text-label-sm font-bold text-white">Post Notice</button>
+                <a href="{% url 'notices:notice_list' %}" class="glass-panel glass-panel-hover flex-1 px-5 py-3 rounded-lg font-label-sm text-label-sm text-on-surface-variant text-center">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

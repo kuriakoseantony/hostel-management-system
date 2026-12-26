@@ -1,0 +1,124 @@
+{% extends "dashboard_base.html" %}
+{% block title %}{{ student.get_full_name|default:student.username }} - Profile{% endblock %}
+{% block page_title %}Student Profile{% endblock %}
+
+{% block content %}
+<a href="{% url 'allotment:student_list' %}" class="inline-flex items-center gap-1 text-on-surface-variant hover:text-primary text-label-sm font-label-sm mb-4">
+    <span class="material-symbols-outlined text-[16px]">arrow_back</span> Back to Students
+</a>
+
+<div class="mb-8">
+    <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-1">{{ student.get_full_name|default:student.username }}</h2>
+    <p class="font-body-md text-body-md text-on-surface-variant">{{ student.username }} · {{ student.email|default:"No email" }} · {{ student.phone|default:"No phone" }}</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+    <div class="glass-panel rounded-[20px] p-6 text-center">
+        <h3 class="font-headline-md text-headline-md text-on-surface font-bold mb-1">{{ current_allotment.bed|default:"Not allotted" }}</h3>
+        <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Current Room/Bed</p>
+    </div>
+    <div class="glass-panel rounded-[20px] p-6 text-center">
+        <h3 class="font-headline-md text-headline-md font-bold mb-1 {% if open_complaint_count > 0 %}text-red-400{% else %}text-on-surface{% endif %}">{{ open_complaint_count }}</h3>
+        <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Open Complaints</p>
+    </div>
+    <div class="glass-panel rounded-[20px] p-6 text-center">
+        <h3 class="font-headline-md text-headline-md font-bold mb-1 {% if overdue_leave_count > 0 %}text-red-400{% else %}text-on-surface{% endif %}">{{ overdue_leave_count }}</h3>
+        <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Overdue Leaves</p>
+    </div>
+    <div class="glass-panel rounded-[20px] p-6 text-center">
+        <h3 class="font-headline-md text-headline-md font-bold mb-1 {% if outstanding_total > 0 %}text-amber-400{% else %}text-on-surface{% endif %}">₹{{ outstanding_total }}</h3>
+        <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Outstanding Dues</p>
+    </div>
+</div>
+
+<h3 class="font-headline-md text-headline-md text-on-surface mb-4">Complaints</h3>
+<div class="glass-panel rounded-[20px] overflow-hidden mb-10">
+    {% if complaints %}
+    <table class="w-full">
+        <thead>
+            <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal">Category</th>
+                <th class="px-6 py-3 font-normal">Description</th>
+                <th class="px-6 py-3 font-normal">Status</th>
+                <th class="px-6 py-3 font-normal">Raised</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in complaints %}
+            <tr class="border-t border-white/5 hover:bg-white/5 transition-colors">
+                <td class="px-6 py-4 text-body-md text-on-surface">{{ c.category }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ c.description|truncatechars:40 }}</td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full font-label-sm text-label-sm
+                        {% if c.status == 'resolved' %}bg-emerald-500/10 text-emerald-400
+                        {% elif c.status == 'escalated' %}bg-red-500/10 text-red-400
+                        {% else %}bg-surface-container-high text-on-surface-variant{% endif %}">{{ c.get_status_display }}</span>
+                </td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ c.created_at|date:"d M Y" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}<p class="px-6 py-8 text-on-surface-variant text-body-md">No complaints raised.</p>{% endif %}
+</div>
+
+<h3 class="font-headline-md text-headline-md text-on-surface mb-4">Leave History</h3>
+<div class="glass-panel rounded-[20px] overflow-hidden mb-10">
+    {% if leaves %}
+    <table class="w-full">
+        <thead>
+            <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal">From</th>
+                <th class="px-6 py-3 font-normal">To</th>
+                <th class="px-6 py-3 font-normal">Reason</th>
+                <th class="px-6 py-3 font-normal">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for l in leaves %}
+            <tr class="border-t border-white/5 hover:bg-white/5 transition-colors">
+                <td class="px-6 py-4 text-body-md text-on-surface">{{ l.from_date }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ l.to_date }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ l.reason|truncatechars:40 }}</td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full font-label-sm text-label-sm
+                        {% if l.status == 'approved' %}bg-emerald-500/10 text-emerald-400
+                        {% elif l.status == 'rejected' or l.status == 'overdue' %}bg-red-500/10 text-red-400
+                        {% else %}bg-surface-container-high text-on-surface-variant{% endif %}">{{ l.get_status_display }}</span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}<p class="px-6 py-8 text-on-surface-variant text-body-md">No leave applications.</p>{% endif %}
+</div>
+
+<h3 class="font-headline-md text-headline-md text-on-surface mb-4">Billing</h3>
+<div class="glass-panel rounded-[20px] overflow-hidden">
+    {% if bills %}
+    <table class="w-full">
+        <thead>
+            <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal">Month</th>
+                <th class="px-6 py-3 font-normal">Total</th>
+                <th class="px-6 py-3 font-normal">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in bills %}
+            <tr class="border-t border-white/5 hover:bg-white/5 transition-colors">
+                <td class="px-6 py-4 text-body-md text-on-surface">{{ b.billing_month|date:"F Y" }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">₹{{ b.total_amount }}</td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full font-label-sm text-label-sm
+                        {% if b.status == 'paid' %}bg-emerald-500/10 text-emerald-400
+                        {% elif b.status == 'pending_verification' %}bg-blue-500/10 text-blue-400
+                        {% else %}bg-amber-500/10 text-amber-400{% endif %}">{{ b.get_status_display }}</span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}<p class="px-6 py-8 text-on-surface-variant text-body-md">No bills generated yet.</p>{% endif %}
+</div>
+{% endblock %}

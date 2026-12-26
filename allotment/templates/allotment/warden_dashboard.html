@@ -1,0 +1,73 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Warden Dashboard{% endblock %}
+{% block page_title %}Warden Dashboard{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-2">Warden Dashboard</h2>
+    <p class="font-body-md text-body-md text-on-surface-variant">Quick access to your daily tasks.</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-10">
+    <a href="{% url 'allotment:allot_bed' %}" class="primary-btn flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-white">
+        <span class="material-symbols-outlined text-[20px]">house</span>
+        Allot Bed to Student
+    </a>
+    <a href="{% url 'leave:warden_dashboard' %}" class="glass-panel glass-panel-hover flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-[20px] text-primary">event</span>
+        Approve Leave Requests
+    </a>
+    <a href="{% url 'billing:warden_dashboard' %}" class="glass-panel glass-panel-hover flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-[20px] text-primary">credit_card</span>
+        Verify Payments
+    </a>
+    <a href="{% url 'allotment:student_list' %}" class="glass-panel glass-panel-hover flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-[20px] text-on-surface-variant">groups</span>
+        Students
+    </a>
+    <a href="{% url 'notices:post_notice' %}" class="glass-panel glass-panel-hover flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-[20px] text-primary">campaign</span>
+        Post Notice
+    </a>
+    <a href="{% url 'inspections:inspection_list' %}" class="glass-panel glass-panel-hover flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-[20px] text-primary">fact_check</span>
+        Inspection Reports
+    </a>
+    <a href="{% url 'notices:notice_list' %}" class="glass-panel glass-panel-hover flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-[20px] text-on-surface-variant">campaign</span>
+        Notices
+    </a>
+    <a href="{% url 'dashboard:warden_analytics' %}" class="glass-panel glass-panel-hover flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-[20px] text-primary">bar_chart</span>
+        Analytics
+    </a>
+</div>
+
+<div class="glass-panel rounded-[20px] overflow-hidden">
+    <div class="px-6 py-5 border-b border-white/5">
+        <h3 class="font-headline-md text-headline-md text-on-surface">Your Recent Allotments</h3>
+    </div>
+    {% if recent_allotments %}
+    <table class="w-full">
+        <thead>
+            <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal">Student</th>
+                <th class="px-6 py-3 font-normal">Bed</th>
+                <th class="px-6 py-3 font-normal">Allotted at</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in recent_allotments %}
+            <tr class="border-t border-white/5 hover:bg-white/5 transition-colors">
+                <td class="px-6 py-4 text-body-md text-on-surface">{{ a.student.get_full_name|default:a.student.username }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ a.bed }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ a.allotted_at|date:"d M Y, H:i" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="px-6 py-8 text-on-surface-variant text-body-md">No allotments made yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

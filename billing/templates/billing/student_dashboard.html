@@ -1,0 +1,55 @@
+{% extends "dashboard_base.html" %}
+{% block title %}My Bills{% endblock %}
+{% block page_title %}My Bills{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-2">My Fee Bills</h2>
+</div>
+
+<div class="glass-panel rounded-[20px] overflow-hidden">
+    {% if bills %}
+    <table class="w-full">
+        <thead>
+            <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal">Month</th>
+                <th class="px-6 py-3 font-normal">Base</th>
+                <th class="px-6 py-3 font-normal">Discount</th>
+                <th class="px-6 py-3 font-normal">Total</th>
+                <th class="px-6 py-3 font-normal">Status</th>
+                <th class="px-6 py-3 font-normal"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in bills %}
+            <tr class="border-t border-white/5 hover:bg-white/5 transition-colors">
+                <td class="px-6 py-4 text-body-md text-on-surface">{{ b.billing_month|date:"F Y" }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">₹{{ b.base_amount }}</td>
+                <td class="px-6 py-4 text-body-md text-emerald-400">-₹{{ b.discount_amount }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface font-bold">₹{{ b.total_amount }}</td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full font-label-sm text-label-sm
+                        {% if b.status == 'paid' %}bg-emerald-500/10 text-emerald-400
+                        {% elif b.status == 'pending_verification' %}bg-blue-500/10 text-blue-400
+                        {% else %}bg-amber-500/10 text-amber-400{% endif %}">
+                        {{ b.get_status_display }}
+                    </span>
+                </td>
+                <td class="px-6 py-4">
+                    {% if b.status == 'unpaid' %}
+                    <a href="{% url 'billing:pay_bill' b.id %}" class="text-primary hover:underline font-label-sm text-label-sm font-bold">Pay Now</a>
+                    {% elif b.status == 'pending_verification' %}
+                    <span class="text-on-surface-variant/70 font-label-sm text-label-sm">Awaiting Warden verification</span>
+                    {% else %}
+                    <a href="{% url 'billing:receipt' b.id %}" class="text-on-surface-variant hover:text-primary font-label-sm text-label-sm font-bold">View Receipt</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="px-6 py-8 text-on-surface-variant text-body-md">No bills generated yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

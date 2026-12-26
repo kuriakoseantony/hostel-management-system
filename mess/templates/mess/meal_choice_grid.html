@@ -1,0 +1,63 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Meal Choices{% endblock %}
+{% block page_title %}Meal Choices{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-2">My Meal Choices</h2>
+    <p class="font-body-md text-body-md text-on-surface-variant">Non-veg is served by default. Choose Veg or Skip for any upcoming meal — each locks at its cutoff time.</p>
+</div>
+
+<div class="glass-panel rounded-[20px] overflow-x-auto">
+    <table class="w-full text-center">
+        <thead>
+            <tr class="text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal text-left">Date</th>
+                {% for mc in grid.0.cells %}
+                <th class="px-6 py-3 font-normal">{{ mc.meal_config.get_meal_type_display }}<br><span class="normal-case text-on-surface-variant/70">serves {{ mc.meal_config.serving_time }}</span></th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in grid %}
+            <tr class="border-t border-white/5">
+                <td class="px-6 py-4 text-body-md text-on-surface text-left">{{ row.date|date:"D, d M" }}</td>
+                {% for cell in row.cells %}
+                <td class="px-4 py-4 {% if not cell.is_open %}bg-white/5{% elif cell.current_choice == 'veg' %}bg-emerald-500/10{% elif cell.current_choice == 'skip' %}bg-amber-500/10{% endif %}">
+                    {% if cell.is_open %}
+                    <div class="flex items-center justify-center gap-1">
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="meal_config_id" value="{{ cell.meal_config.id }}">
+                            <input type="hidden" name="meal_date" value="{{ row.date|date:'Y-m-d' }}">
+                            <input type="hidden" name="choice" value="default">
+                            <button type="submit" class="px-3 py-2 rounded-lg font-label-sm text-label-sm font-bold {% if cell.current_choice == 'default' %}bg-surface-container-high text-on-surface{% else %}glass-panel glass-panel-hover text-on-surface-variant{% endif %}">Non-Veg</button>
+                        </form>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="meal_config_id" value="{{ cell.meal_config.id }}">
+                            <input type="hidden" name="meal_date" value="{{ row.date|date:'Y-m-d' }}">
+                            <input type="hidden" name="choice" value="veg">
+                            <button type="submit" class="px-3 py-2 rounded-lg font-label-sm text-label-sm font-bold {% if cell.current_choice == 'veg' %}bg-emerald-500 text-white{% else %}glass-panel glass-panel-hover text-emerald-400{% endif %}">Veg</button>
+                        </form>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="meal_config_id" value="{{ cell.meal_config.id }}">
+                            <input type="hidden" name="meal_date" value="{{ row.date|date:'Y-m-d' }}">
+                            <input type="hidden" name="choice" value="skip">
+                            <button type="submit" class="px-3 py-2 rounded-lg font-label-sm text-label-sm font-bold {% if cell.current_choice == 'skip' %}bg-amber-500 text-white{% else %}glass-panel glass-panel-hover text-amber-400{% endif %}">Skip</button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <span class="text-on-surface-variant/70 font-label-sm text-label-sm">
+                        Locked - {% if cell.current_choice == 'veg' %}Veg{% elif cell.current_choice == 'skip' %}Skipped{% else %}Non-Veg{% endif %}
+                    </span>
+                    {% endif %}
+                </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

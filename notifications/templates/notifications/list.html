@@ -1,0 +1,15 @@
+{% extends "dashboard_base.html" %}
+{% block page_title %}Notifications{% endblock %}
+{% block content %}
+<h2 class="font-headline-xl text-headline-xl text-on-surface mb-6">Notifications</h2>
+<div class="glass-panel rounded-[20px] divide-y divide-white/5">
+    {% for n in notifications %}
+    <a href="{% url 'notifications:mark_read_and_go' n.id %}" class="block px-6 py-4 hover:bg-white/5 transition-colors {% if not n.is_read %}text-on-surface{% else %}text-on-surface-variant{% endif %}">
+        <p class="text-body-md">{{ n.message }}</p>
+        <p class="text-label-sm text-on-surface-variant mt-1">{{ n.created_at|date:"d M Y, H:i" }}</p>
+    </a>
+    {% empty %}
+    <p class="px-6 py-8 text-on-surface-variant">No notifications yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

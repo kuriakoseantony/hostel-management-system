@@ -1,0 +1,35 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Meal Settings{% endblock %}
+{% block page_title %}Meal Settings{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-2">Meal Settings</h2>
+    <p class="font-body-md text-body-md text-on-surface-variant">Serving windows, cutoffs and skip discounts.</p>
+</div>
+
+<div class="glass-panel rounded-[20px] overflow-hidden">
+    <table class="w-full">
+        <thead>
+            <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal">Meal</th>
+                <th class="px-6 py-3 font-normal">Serving Time</th>
+                <th class="px-6 py-3 font-normal">Cutoff (hours before)</th>
+                <th class="px-6 py-3 font-normal">Skip Discount</th>
+                <th class="px-6 py-3 font-normal"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in configs %}
+            <tr class="border-t border-white/5 hover:bg-white/5 transition-colors">
+                <td class="px-6 py-4 text-body-md text-on-surface">{{ c.get_meal_type_display }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ c.serving_time }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ c.cutoff_hours_before }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">₹{{ c.discount_amount }}</td>
+                <td class="px-6 py-4"><a href="{% url 'mess:edit_meal_config' c.id %}" class="text-on-surface-variant hover:text-primary font-label-sm text-label-sm font-bold">Edit</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Caretaker Dashboard{% endblock %}
+{% block page_title %}Caretaker Dashboard{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-2">Caretaker Dashboard</h2>
+    <p class="font-body-md text-body-md text-on-surface-variant">Quick access to your daily tasks.</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-10">
+    <a href="{% url 'leave:caretaker_dashboard' %}" class="glass-panel glass-panel-hover flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-[20px] text-primary">event</span>
+        Verify Leave Requests
+    </a>
+    <a href="{% url 'mess:headcount_today' %}" class="glass-panel glass-panel-hover flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-[20px] text-primary">groups</span>
+        Today's Mess Headcount
+    </a>
+    <a href="{% url 'inspections:log_inspection' %}" class="glass-panel glass-panel-hover flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-[20px] text-primary">fact_check</span>
+        Log Inspection
+    </a>
+    <a href="{% url 'inventory:inventory_list' %}" class="glass-panel glass-panel-hover flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-[20px] text-primary">inventory_2</span>
+        Inventory
+    </a>
+    <a href="{% url 'notices:notice_list' %}" class="glass-panel glass-panel-hover flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-[20px] text-on-surface-variant">campaign</span>
+        Notices
+    </a>
+    <a href="{% url 'dashboard:caretaker_analytics' %}" class="glass-panel glass-panel-hover flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-[20px] text-primary">bar_chart</span>
+        Analytics
+    </a>
+</div>
+
+<div class="glass-panel rounded-[20px] overflow-hidden">
+    <div class="px-6 py-5 border-b border-white/5">
+        <h3 class="font-headline-md text-headline-md text-on-surface">Open Complaints in Your Block</h3>
+    </div>
+    {% if complaints %}
+    <table class="w-full">
+        <thead>
+            <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal">Student</th>
+                <th class="px-6 py-3 font-normal">Room</th>
+                <th class="px-6 py-3 font-normal">Category</th>
+                <th class="px-6 py-3 font-normal">Description</th>
+                <th class="px-6 py-3 font-normal">Status</th>
+                <th class="px-6 py-3 font-normal">Deadline</th>
+                <th class="px-6 py-3 font-normal"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in complaints %}
+            <tr class="border-t border-white/5 hover:bg-white/5 transition-colors {% if c.is_overdue %}bg-red-500/5{% endif %}">
+                <td class="px-6 py-4 text-body-md text-on-surface">{{ c.student.get_full_name|default:c.student.username }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ c.room }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ c.category }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ c.description|truncatechars:40 }}</td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full font-label-sm text-label-sm
+                        {% if c.status == 'in_progress' %}bg-blue-500/10 text-blue-400{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">
+                        {{ c.get_status_display }}
+                    </span>
+                </td>
+                <td class="px-6 py-4 text-body-md {% if c.is_overdue %}text-red-400{% else %}text-on-surface-variant{% endif %}">{{ c.sla_deadline|date:"d M, H:i" }}</td>
+                <td class="px-6 py-4 flex items-center gap-4">
+                    {% if c.status == 'open' %}
+                    <a href="{% url 'complaints:start_progress' c.id %}" class="text-on-surface-variant hover:text-primary font-label-sm text-label-sm font-bold">Start Progress</a>
+                    {% endif %}
+                    <a href="{% url 'complaints:resolve_complaint' c.id %}" class="text-primary hover:underline font-label-sm text-label-sm font-bold">Resolve</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="px-6 py-8 text-on-surface-variant text-body-md">No open complaints right now.</p>
+    {% endif %}
+</div>
+{% endblock %}

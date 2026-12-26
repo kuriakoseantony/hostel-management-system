@@ -1,0 +1,37 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Allot Bed{% endblock %}
+{% block page_title %}Allot Bed{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+    <div class="glass-card rounded-[24px] p-8">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-on-primary-container text-[20px]">house</span>
+            </div>
+            <h3 class="font-headline-md text-headline-md text-on-surface">Allot Bed to Student</h3>
+        </div>
+        {% if not form.fields.student.queryset.exists %}
+        <p class="text-on-surface-variant font-body-md text-body-md">No unallotted students awaiting a bed right now.</p>
+        {% elif not form.fields.bed.queryset.exists %}
+        <p class="text-on-surface-variant font-body-md text-body-md">No vacant beds available right now.</p>
+        {% else %}
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Unallotted student</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.student }}</div>
+            </div>
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Vacant bed</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.bed }}</div>
+            </div>
+            <div class="flex items-center gap-3 pt-2">
+                <button type="submit" class="primary-btn flex-1 px-5 py-3 rounded-lg font-label-sm text-label-sm font-bold text-white">Allot Bed</button>
+                <a href="{% url 'allotment:warden_dashboard' %}" class="glass-panel glass-panel-hover flex-1 px-5 py-3 rounded-lg font-label-sm text-label-sm text-on-surface-variant text-center">Cancel</a>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

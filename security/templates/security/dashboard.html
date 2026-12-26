@@ -1,0 +1,76 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Security Dashboard{% endblock %}
+{% block page_title %}Security Dashboard{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div>
+        <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-2">Security Dashboard</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant">Gate in/out tracking for approved leaves.</p>
+    </div>
+    <a href="{% url 'notices:notice_list' %}" class="glass-panel glass-panel-hover inline-flex items-center gap-2 px-5 py-3 rounded-lg font-label-sm text-label-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-[18px]">campaign</span>
+        Notices
+    </a>
+</div>
+
+<div class="glass-panel rounded-[20px] overflow-hidden mb-8">
+    <div class="px-6 py-5 border-b border-white/5">
+        <h3 class="font-headline-md text-headline-md text-on-surface">Approved Leaves — Awaiting Gate-Out</h3>
+    </div>
+    {% if awaiting_gate_out %}
+    <table class="w-full">
+        <thead>
+            <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal">Student</th>
+                <th class="px-6 py-3 font-normal">From</th>
+                <th class="px-6 py-3 font-normal">To</th>
+                <th class="px-6 py-3 font-normal"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for l in awaiting_gate_out %}
+            <tr class="border-t border-white/5 hover:bg-white/5 transition-colors">
+                <td class="px-6 py-4 text-body-md text-on-surface">{{ l.student.get_full_name|default:l.student.username }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ l.from_date }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ l.to_date }}</td>
+                <td class="px-6 py-4"><a href="{% url 'security:gate_out' l.id %}" class="text-primary hover:underline font-label-sm text-label-sm font-bold">Log Gate-Out</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="px-6 py-8 text-on-surface-variant text-body-md">No approved leaves awaiting gate-out.</p>
+    {% endif %}
+</div>
+
+<div class="glass-panel rounded-[20px] overflow-hidden">
+    <div class="px-6 py-5 border-b border-white/5">
+        <h3 class="font-headline-md text-headline-md text-on-surface">Currently Out — Awaiting Gate-In</h3>
+    </div>
+    {% if currently_out %}
+    <table class="w-full">
+        <thead>
+            <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal">Student</th>
+                <th class="px-6 py-3 font-normal">Out since</th>
+                <th class="px-6 py-3 font-normal">Expected back</th>
+                <th class="px-6 py-3 font-normal"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in currently_out %}
+            <tr class="border-t border-white/5 hover:bg-white/5 transition-colors {% if log.leave.is_overdue_for_return %}bg-red-500/5{% endif %}">
+                <td class="px-6 py-4 text-body-md text-on-surface">{{ log.leave.student.get_full_name|default:log.leave.student.username }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ log.out_time|date:"d M, H:i" }}</td>
+                <td class="px-6 py-4 text-body-md {% if log.leave.is_overdue_for_return %}text-red-400{% else %}text-on-surface-variant{% endif %}">{{ log.leave.to_date }}</td>
+                <td class="px-6 py-4"><a href="{% url 'security:gate_in' log.id %}" class="text-primary hover:underline font-label-sm text-label-sm font-bold">Log Gate-In</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="px-6 py-8 text-on-surface-variant text-body-md">No students currently out.</p>
+    {% endif %}
+</div>
+{% endblock %}

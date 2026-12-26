@@ -1,0 +1,54 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Add Staff Member{% endblock %}
+{% block page_title %}Add Staff Member{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto">
+    <div class="glass-card rounded-[24px] p-8">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-on-primary-container text-[20px]">badge</span>
+            </div>
+            <h3 class="font-headline-md text-headline-md text-on-surface">Add Staff Member</h3>
+        </div>
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Role</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.role }}</div>
+            </div>
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Username</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.username }}</div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">First name</label>
+                    <div class="input-field rounded-lg px-4 py-3">{{ form.first_name }}</div>
+                </div>
+                <div>
+                    <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Last name</label>
+                    <div class="input-field rounded-lg px-4 py-3">{{ form.last_name }}</div>
+                </div>
+            </div>
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Email</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.email }}</div>
+            </div>
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Phone</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.phone }}</div>
+                {% for e in form.phone.errors %}<p class="text-red-600 text-sm mt-2">{{ e }}</p>{% endfor %}
+            </div>
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Password</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.password }}</div>
+            </div>
+            <div class="flex items-center gap-3 pt-2">
+                <button type="submit" class="primary-btn flex-1 px-5 py-3 rounded-lg font-label-sm text-label-sm font-bold text-white">Add Staff Member</button>
+                <a href="{% url 'accounts:staff_list' %}" class="glass-panel glass-panel-hover flex-1 px-5 py-3 rounded-lg font-label-sm text-label-sm text-on-surface-variant text-center">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

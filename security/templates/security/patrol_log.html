@@ -1,0 +1,48 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Patrol Log{% endblock %}
+{% block page_title %}Patrol Log{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div>
+        <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-2">Patrol Log</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant">Every night patrol logged by Security in your hostel.</p>
+    </div>
+    <form method="get" class="flex items-center gap-2">
+        <div class="input-field rounded-lg px-4 py-3">
+            <input type="date" name="date" value="{{ selected_date }}" class="bg-transparent border-0 focus:ring-0 text-on-surface">
+        </div>
+        <button type="submit" class="glass-panel glass-panel-hover px-4 py-3 rounded-lg font-label-sm text-label-sm font-bold text-on-surface">Filter</button>
+        {% if selected_date %}<a href="{% url 'security:patrol_log_list' %}" class="text-on-surface-variant hover:text-primary font-label-sm text-label-sm">Clear</a>{% endif %}
+    </form>
+</div>
+
+<div class="glass-panel rounded-[20px] overflow-hidden">
+    {% if logs %}
+    <table class="w-full">
+        <thead>
+            <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal">Block</th>
+                <th class="px-6 py-3 font-normal">Security Officer</th>
+                <th class="px-6 py-3 font-normal">Date</th>
+                <th class="px-6 py-3 font-normal">Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr class="border-t border-white/5 hover:bg-white/5 transition-colors">
+                <td class="px-6 py-4 text-body-md text-on-surface">{{ log.block.name }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ log.security_officer.get_full_name|default:log.security_officer.username }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ log.visited_at|date:"d M Y" }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ log.visited_at|date:"H:i" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="px-6 py-8 text-on-surface-variant text-body-md">
+        {% if selected_date %}No patrol visits logged on that date.{% else %}No patrol visits logged yet.{% endif %}
+    </p>
+    {% endif %}
+</div>
+{% endblock %}

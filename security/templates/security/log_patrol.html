@@ -1,0 +1,37 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Night Patrol{% endblock %}
+{% block page_title %}Night Patrol{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-2">Night Patrol</h2>
+    <p class="font-body-md text-body-md text-on-surface-variant">Tap a block as you walk through it. Times shown are for tonight ({% now "D, d M" %}) and reset the next day.</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+    {% for row in block_rows %}
+    {% if row.log %}
+    <div class="glass-panel rounded-[16px] p-5 flex items-center justify-between">
+        <div>
+            <p class="font-body-md text-body-md text-on-surface font-bold">{{ row.block.name }}</p>
+            <p class="font-label-sm text-label-sm text-emerald-400 mt-1">Visited {{ row.log.visited_at|date:"H:i" }}</p>
+        </div>
+        <span class="material-symbols-outlined text-emerald-400 text-[24px]">check_circle</span>
+    </div>
+    {% else %}
+    <form method="post" action="{% url 'security:log_patrol_visit' row.block.id %}">
+        {% csrf_token %}
+        <button type="submit" class="glass-panel glass-panel-hover rounded-[16px] p-5 w-full flex items-center justify-between text-left">
+            <div>
+                <p class="font-body-md text-body-md text-on-surface font-bold">{{ row.block.name }}</p>
+                <p class="font-label-sm text-label-sm text-on-surface-variant/70 mt-1">Not visited yet</p>
+            </div>
+            <span class="material-symbols-outlined text-primary text-[24px]">directions_walk</span>
+        </button>
+    </form>
+    {% endif %}
+    {% empty %}
+    <p class="text-on-surface-variant text-body-md">No blocks found for your hostel.</p>
+    {% endfor %}
+</div>
+{% endblock %}

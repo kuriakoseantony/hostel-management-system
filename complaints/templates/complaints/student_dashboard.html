@@ -1,0 +1,82 @@
+{% extends "dashboard_base.html" %}
+{% block title %}My Complaints{% endblock %}
+{% block page_title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-2">Student Dashboard</h2>
+    <p class="font-body-md text-body-md text-on-surface-variant">Quick access to your daily tasks.</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-10">
+    <a href="{% url 'complaints:raise_complaint' %}" class="primary-btn flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-white">
+        <span class="material-symbols-outlined text-[20px]">report</span>
+        Raise a Complaint
+    </a>
+    <a href="{% url 'leave:apply_leave' %}" class="glass-panel glass-panel-hover flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-[20px] text-primary">event</span>
+        Apply for Leave
+    </a>
+    <a href="{% url 'mess:meal_choice_grid' %}" class="glass-panel glass-panel-hover flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-[20px] text-primary">restaurant</span>
+        Meal Choices
+    </a>
+    <a href="{% url 'billing:student_dashboard' %}" class="glass-panel glass-panel-hover flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-[20px] text-primary">receipt_long</span>
+        My Bills
+    </a>
+    <a href="{% url 'leave:student_dashboard' %}" class="glass-panel glass-panel-hover flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-[20px] text-on-surface-variant">checklist</span>
+        My Leave Requests
+    </a>
+    <a href="{% url 'notices:notice_list' %}" class="glass-panel glass-panel-hover flex items-center gap-3 px-5 py-4 rounded-[16px] font-label-sm text-label-sm font-bold text-on-surface">
+        <span class="material-symbols-outlined text-[20px] text-on-surface-variant">campaign</span>
+        Notices
+    </a>
+</div>
+
+<div class="glass-panel rounded-[20px] overflow-hidden">
+    <div class="px-6 py-5 border-b border-white/5">
+        <h3 class="font-headline-md text-headline-md text-on-surface">My Complaints</h3>
+    </div>
+    {% if complaints %}
+    <table class="w-full">
+        <thead>
+            <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal">Category</th>
+                <th class="px-6 py-3 font-normal">Description</th>
+                <th class="px-6 py-3 font-normal">Status</th>
+                <th class="px-6 py-3 font-normal">Raised</th>
+                <th class="px-6 py-3 font-normal"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in complaints %}
+            <tr class="border-t border-white/5 hover:bg-white/5 transition-colors {% if c.is_overdue %}bg-red-500/5{% endif %}">
+                <td class="px-6 py-4 text-body-md text-on-surface">{{ c.category }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ c.description|truncatechars:40 }}</td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full font-label-sm text-label-sm
+                        {% if c.status == 'resolved' %}bg-emerald-500/10 text-emerald-400
+                        {% elif c.status == 'escalated' %}bg-red-500/10 text-red-400
+                        {% else %}bg-surface-container-high text-on-surface-variant{% endif %}">
+                        {{ c.get_status_display }}
+                    </span>
+                </td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ c.created_at|date:"d M Y" }}</td>
+                <td class="px-6 py-4">
+                    {% if c.status == 'resolved' and not c.rating %}
+                    <a href="{% url 'complaints:rate_complaint' c.id %}" class="text-primary hover:underline font-label-sm text-label-sm font-bold">Rate</a>
+                    {% elif c.rating %}
+                    <span class="text-on-surface-variant font-label-sm text-label-sm">Rated {{ c.rating }}/5</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="px-6 py-8 text-on-surface-variant text-body-md">No complaints raised yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

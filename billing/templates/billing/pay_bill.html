@@ -1,0 +1,59 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Pay Bill{% endblock %}
+{% block page_title %}Pay Bill{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto">
+    <div class="glass-card rounded-[24px] p-8">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-on-primary-container text-[20px]">credit_card</span>
+            </div>
+            <h3 class="font-headline-md text-headline-md text-on-surface">Pay Fee Bill</h3>
+        </div>
+        <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-3">{{ bill.billing_month|date:"F Y" }}</p>
+        <div class="space-y-2 mb-6 font-body-md text-body-md">
+            <div class="flex justify-between text-on-surface-variant"><span>Base amount</span><span>₹{{ bill.base_amount }}</span></div>
+            <div class="flex justify-between text-emerald-400"><span>Meal skip discount</span><span>-₹{{ bill.discount_amount }}</span></div>
+            <div class="flex justify-between text-on-surface font-bold pt-2 border-t border-white/10"><span>Total</span><span>₹{{ bill.total_amount }}</span></div>
+        </div>
+        <p class="font-label-sm text-label-sm text-on-surface-variant/70 mb-6">This is a mock payment for demonstration — no real card network is contacted, and your card number/CVV are never stored (only the last 4 digits are kept, for the receipt).</p>
+
+        {% if form.non_field_errors %}
+        <div class="mb-4 px-4 py-3 rounded-lg bg-red-500/10 text-red-400 font-body-md text-body-md">
+            {% for e in form.non_field_errors %}{{ e }}{% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Cardholder Name</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.cardholder_name }}</div>
+                {% if form.cardholder_name.errors %}<p class="text-red-400 text-label-sm mt-1">{{ form.cardholder_name.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Card Number</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.card_number }}</div>
+                {% if form.card_number.errors %}<p class="text-red-400 text-label-sm mt-1">{{ form.card_number.errors.0 }}</p>{% endif %}
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Month</label>
+                    <div class="input-field rounded-lg px-4 py-3">{{ form.expiry_month }}</div>
+                </div>
+                <div>
+                    <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Year</label>
+                    <div class="input-field rounded-lg px-4 py-3">{{ form.expiry_year }}</div>
+                </div>
+                <div>
+                    <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">CVV</label>
+                    <div class="input-field rounded-lg px-4 py-3">{{ form.cvv }}</div>
+                    {% if form.cvv.errors %}<p class="text-red-400 text-label-sm mt-1">{{ form.cvv.errors.0 }}</p>{% endif %}
+                </div>
+            </div>
+            <button type="submit" class="primary-btn w-full px-5 py-3 rounded-lg font-label-sm text-label-sm font-bold text-white">Submit Payment</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

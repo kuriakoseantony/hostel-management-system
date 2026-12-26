@@ -1,0 +1,57 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Inventory{% endblock %}
+{% block page_title %}Inventory{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div>
+        <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-2">Inventory</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant">Track stock levels for your block.</p>
+    </div>
+    <a href="{% url 'inventory:add_item' %}" class="primary-btn inline-flex items-center gap-2 px-5 py-3 rounded-lg font-label-sm text-label-sm font-bold text-white">
+        <span class="material-symbols-outlined text-[18px]">add</span>
+        Add Item
+    </a>
+</div>
+
+<div class="glass-panel rounded-[20px] overflow-hidden">
+    {% if items %}
+    <table class="w-full">
+        <thead>
+            <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal">Item</th>
+                <th class="px-6 py-3 font-normal">Quantity</th>
+                <th class="px-6 py-3 font-normal">Reorder threshold</th>
+                <th class="px-6 py-3 font-normal">Status</th>
+                <th class="px-6 py-3 font-normal">Update</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr class="border-t border-white/5 hover:bg-white/5 transition-colors {% if item.is_low_stock %}bg-amber-500/5{% endif %}">
+                <td class="px-6 py-4 text-body-md text-on-surface">{{ item.name }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ item.quantity }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ item.reorder_threshold }}</td>
+                <td class="px-6 py-4">
+                    {% if item.is_low_stock %}
+                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 font-label-sm text-label-sm">Low Stock</span>
+                    {% else %}
+                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 font-label-sm text-label-sm">OK</span>
+                    {% endif %}
+                </td>
+                <td class="px-6 py-4">
+                    <form method="post" action="{% url 'inventory:update_quantity' item.id %}" class="flex items-center gap-2">
+                        {% csrf_token %}
+                        <input type="number" name="quantity" value="{{ item.quantity }}" min="0" class="input-field rounded-lg px-3 py-2 w-20 bg-transparent border-0 focus:ring-0 text-on-surface">
+                        <button type="submit" class="glass-panel glass-panel-hover px-3 py-2 rounded-lg font-label-sm text-label-sm font-bold text-primary">Save</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="px-6 py-8 text-on-surface-variant text-body-md">No inventory items yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

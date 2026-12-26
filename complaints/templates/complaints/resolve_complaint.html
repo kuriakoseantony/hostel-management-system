@@ -1,0 +1,30 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Resolve Complaint{% endblock %}
+{% block page_title %}Resolve Complaint{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto">
+    <div class="glass-card rounded-[24px] p-8">
+        <h3 class="font-headline-md text-headline-md text-on-surface mb-1">Resolve: {{ complaint.category }}</h3>
+        <p class="font-body-md text-body-md text-on-surface-variant mb-6"><span class="text-on-surface font-bold">Description:</span> {{ complaint.description }}</p>
+        {% if complaint.photos.exists %}
+        <div class="flex flex-wrap gap-3 mb-6">
+            {% for photo in complaint.photos.all %}
+            <img src="{{ photo.image.url }}" class="max-h-32 rounded-lg border border-white/10">
+            {% endfor %}
+        </div>
+        {% endif %}
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+            <div>
+                <label class="block text-label-sm text-on-surface-variant uppercase tracking-wider mb-2">Resolution notes</label>
+                <div class="input-field rounded-lg px-4 py-3">{{ form.resolution_notes }}</div>
+            </div>
+            <div class="flex items-center gap-3 pt-2">
+                <button type="submit" class="primary-btn flex-1 px-5 py-3 rounded-lg font-label-sm text-label-sm font-bold text-white">Mark Resolved</button>
+                <a href="{% url 'complaints:caretaker_dashboard' %}" class="glass-panel glass-panel-hover flex-1 px-5 py-3 rounded-lg font-label-sm text-label-sm text-on-surface-variant text-center">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

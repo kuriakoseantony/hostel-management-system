@@ -1,0 +1,44 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Blocks{% endblock %}
+{% block page_title %}Blocks{% endblock %}
+
+{% block content %}
+<a href="{% url 'hostels:hostel_list' %}" class="inline-flex items-center gap-1 text-on-surface-variant hover:text-primary text-label-sm font-label-sm mb-4">
+    <span class="material-symbols-outlined text-[16px]">arrow_back</span> Back to Hostels
+</a>
+<div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div>
+        <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-2">Blocks in {{ hostel.name }}</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant">Manage the blocks within this hostel.</p>
+    </div>
+    <a href="{% url 'hostels:add_block' hostel.id %}" class="primary-btn inline-flex items-center gap-2 px-5 py-3 rounded-lg font-label-sm text-label-sm font-bold text-white">
+        <span class="material-symbols-outlined text-[18px]">add</span>
+        Add Block
+    </a>
+</div>
+
+<div class="glass-panel rounded-[20px] overflow-hidden">
+    {% if blocks %}
+    <table class="w-full">
+        <thead>
+            <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal">Name</th>
+                <th class="px-6 py-3 font-normal">Caretaker</th>
+                <th class="px-6 py-3 font-normal"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in blocks %}
+            <tr class="border-t border-white/5 hover:bg-white/5 transition-colors">
+                <td class="px-6 py-4 text-body-md text-on-surface">{{ b.name }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ b.caretaker|default:"Not assigned" }}</td>
+                <td class="px-6 py-4"><a href="{% url 'hostels:room_list' b.id %}" class="text-primary hover:underline font-label-sm text-label-sm font-bold">Manage Rooms</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="px-6 py-8 text-on-surface-variant text-body-md">No blocks yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

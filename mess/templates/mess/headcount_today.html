@@ -1,0 +1,33 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Today's Headcount{% endblock %}
+{% block page_title %}Mess Headcount{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-2">Mess Headcount — {{ today|date:"D, d M Y" }}</h2>
+    <p class="font-body-md text-body-md text-on-surface-variant">{{ total_students }} total students in your block(s)</p>
+</div>
+
+<div class="glass-panel rounded-[20px] overflow-hidden">
+    <table class="w-full">
+        <thead>
+            <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal">Meal</th>
+                <th class="px-6 py-3 font-normal">Non-Veg</th>
+                <th class="px-6 py-3 font-normal">Veg</th>
+                <th class="px-6 py-3 font-normal">Skipped</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr class="border-t border-white/5 hover:bg-white/5 transition-colors">
+                <td class="px-6 py-4 text-body-md text-on-surface">{{ row.meal_config.get_meal_type_display }}</td>
+                <td class="px-6 py-4"><span class="inline-flex px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">{{ row.nonveg_count }}</span></td>
+                <td class="px-6 py-4"><span class="inline-flex px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 font-label-sm text-label-sm">{{ row.veg_count }}</span></td>
+                <td class="px-6 py-4"><span class="inline-flex px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 font-label-sm text-label-sm">{{ row.skip_count }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

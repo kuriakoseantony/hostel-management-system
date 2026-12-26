@@ -1,0 +1,45 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Verify Payments{% endblock %}
+{% block page_title %}Verify Payments{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-2">Payments Awaiting Verification</h2>
+</div>
+
+<div class="glass-panel rounded-[20px] overflow-hidden">
+    {% if pending_payments %}
+    <table class="w-full">
+        <thead>
+            <tr class="text-left text-label-sm text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3 font-normal">Student</th>
+                <th class="px-6 py-3 font-normal">Month</th>
+                <th class="px-6 py-3 font-normal">Amount</th>
+                <th class="px-6 py-3 font-normal">Card ending in</th>
+                <th class="px-6 py-3 font-normal">Submitted</th>
+                <th class="px-6 py-3 font-normal"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in pending_payments %}
+            <tr class="border-t border-white/5 hover:bg-white/5 transition-colors">
+                <td class="px-6 py-4 text-body-md text-on-surface">{{ p.bill.student.get_full_name|default:p.bill.student.username }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ p.bill.billing_month|date:"F Y" }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">₹{{ p.amount }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">**** {{ p.card_last4 }}</td>
+                <td class="px-6 py-4 text-body-md text-on-surface-variant">{{ p.submitted_at|date:"d M, H:i" }}</td>
+                <td class="px-6 py-4">
+                    <form method="post" action="{% url 'billing:verify_payment' p.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="text-emerald-400 hover:underline font-label-sm text-label-sm font-bold">Verify</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="px-6 py-8 text-on-surface-variant text-body-md">No payments awaiting verification.</p>
+    {% endif %}
+</div>
+{% endblock %}

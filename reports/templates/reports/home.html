@@ -1,0 +1,38 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h2 class="font-headline-xl text-headline-xl text-on-surface tracking-tighter mb-2">Reports</h2>
+    <p class="font-body-md text-body-md text-on-surface-variant">
+        Pick a category, choose a date range, then preview or download it as a PDF.
+        {% if user.role == 'warden' %}Reports are scoped to your hostel.{% endif %}
+    </p>
+</div>
+
+<a href="{% url 'reports:combined_report' %}" class="glass-card glass-panel-hover rounded-[20px] p-6 flex items-center gap-4 transition-all mb-5 border border-primary/30">
+    <div class="w-12 h-12 rounded-xl bg-primary-container flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-on-primary-container">summarize</span>
+    </div>
+    <div>
+        <h3 class="font-headline-md text-body-lg font-bold text-primary">Report (Combined)</h3>
+        <p class="font-label-sm text-label-sm text-on-surface-variant mt-1">Everything in one view &amp; one PDF</p>
+    </div>
+</a>
+
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-3">Or by category</p>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+    {% for module in modules %}
+    <a href="{% url 'reports:report' module.slug %}" class="glass-card glass-panel-hover rounded-[20px] p-6 flex items-center gap-4 transition-all">
+        <div class="w-12 h-12 rounded-xl bg-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-on-primary-container">{{ module.icon }}</span>
+        </div>
+        <div>
+            <h3 class="font-headline-md text-body-lg font-bold text-on-surface">{{ module.label }}</h3>
+            <p class="font-label-sm text-label-sm text-on-surface-variant mt-1">View &amp; download PDF</p>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

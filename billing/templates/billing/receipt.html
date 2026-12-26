@@ -1,0 +1,29 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Receipt{% endblock %}
+{% block page_title %}Receipt{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto">
+    <div class="glass-card rounded-[24px] p-8">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center">
+                <span class="material-symbols-outlined text-emerald-400 text-[20px]">check_circle</span>
+            </div>
+            <h3 class="font-headline-md text-headline-md text-on-surface">Payment Receipt</h3>
+        </div>
+        <div class="space-y-2 mb-6 font-body-md text-body-md">
+            <div class="flex justify-between text-on-surface-variant"><span>Receipt No.</span><span class="text-on-surface">{{ payment.receipt_no }}</span></div>
+            <div class="flex justify-between text-on-surface-variant"><span>Student</span><span class="text-on-surface">{{ bill.student.get_full_name|default:bill.student.username }}</span></div>
+            <div class="flex justify-between text-on-surface-variant"><span>Billing month</span><span class="text-on-surface">{{ bill.billing_month|date:"F Y" }}</span></div>
+            <div class="flex justify-between text-on-surface-variant"><span>Card used</span><span class="text-on-surface">**** {{ payment.card_last4 }}</span></div>
+            <div class="flex justify-between text-on-surface-variant"><span>Amount paid</span><span class="text-on-surface">₹{{ payment.amount }}</span></div>
+            <div class="flex justify-between text-on-surface-variant"><span>Verified by</span><span class="text-on-surface">{{ payment.verified_by.get_full_name|default:payment.verified_by.username }}</span></div>
+            <div class="flex justify-between text-on-surface-variant"><span>Verified on</span><span class="text-on-surface">{{ payment.verified_at|date:"d M Y, H:i" }}</span></div>
+        </div>
+        <a href="{% url 'billing:receipt_pdf' bill.id %}" class="primary-btn w-full flex items-center justify-center gap-2 px-5 py-3 rounded-lg font-label-sm text-label-sm font-bold text-white mb-3">
+            <span class="material-symbols-outlined text-[18px]">download</span> Download PDF Receipt
+        </a>
+        <a href="{% url 'billing:student_dashboard' %}" class="glass-panel glass-panel-hover block text-center px-5 py-3 rounded-lg font-label-sm text-label-sm text-on-surface-variant">Back to My Bills</a>
+    </div>
+</div>
+{% endblock %}
